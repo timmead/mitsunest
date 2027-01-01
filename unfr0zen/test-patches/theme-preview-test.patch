@@ -1,0 +1,45 @@
+diff --git a/crates/nestlocal-theme/src/lib.rs b/crates/nestlocal-theme/src/lib.rs
+index edfad52..30ddc04 100644
+--- a/crates/nestlocal-theme/src/lib.rs
++++ b/crates/nestlocal-theme/src/lib.rs
+@@ -1232,6 +1232,40 @@ mod tests {
+         }
+     }
+     #[test]
++    #[ignore]
++    fn scene_file() {
++        let root = PathBuf::from(std::env::var("SCENE_ROOT").unwrap());
++        let out = PathBuf::from(std::env::var("SCENE_OUT").unwrap());
++        let scenes: Vec<serde_json::Value> =
++            serde_json::from_slice(&std::fs::read(std::env::var("SCENE_FILE").unwrap()).unwrap()).unwrap();
++        let theme = Theme::load(&root.join("minisplit")).unwrap();
++        for s in scenes {
++            let mut renderer = engine::soft::Renderer::new(480, 480).unwrap();
++            renderer.use_fonts(&theme.fonts).unwrap();
++            let mut dev = serde_json::json!({"temperature_scale": "F", "current_humidity": 41});
++            for (k, v) in s["dev"].as_object().unwrap() { dev[k] = v.clone(); }
++            let mut shared = serde_json::json!({"target_temperature": 20.0, "target_temperature_low": 20.0,
++                "target_temperature_high": 24.0, "can_heat": true, "can_cool": true,
++                "hvac_heater_state": false, "hvac_ac_state": false});
++            for (k, v) in s["shared"].as_object().unwrap() { shared[k] = v.clone(); }
++            let data = Rc::new(serde_json::json!({"dev": dev, "shared": shared, "weather": {}}));
++            let mut moving = true;
++            for i in 1..60 {
++                let ui = view(&data, i as f64 * 0.1, 0.0, theme.design);
++                renderer.begin(480.0, theme.design);
++                moving = theme.draw(&mut renderer.painter(&theme.dir), &ui)
++                    .unwrap_or_else(|e| panic!("{}: {e}", s["label"]));
++            }
++            assert!(!moving, "{} never comes to rest", s["label"]);
++            let mut png = Vec::new();
++            let mut encoder = png::Encoder::new(&mut png, 480, 480);
++            encoder.set_color(png::ColorType::Rgba);
++            encoder.set_depth(png::BitDepth::Eight);
++            encoder.write_header().unwrap().write_image_data(renderer.pixmap.data()).unwrap();
++            std::fs::write(out.join(format!("{}.png", s["label"].as_str().unwrap())), png).unwrap();
++        }
++    }
++    #[test]
+     fn view_preserves_units_and_hvac_state() {
+         let data = serde_json::json!({"dev":{"temperature_scale":"F","current_humidity":40},"shared":{"target_temperature_type":"heat","target_temperature":20,"current_temperature":19,"hvac_heater_state":true}});
+         let ui = view(&Rc::new(data), 1.0, 0.0, 480.0);
