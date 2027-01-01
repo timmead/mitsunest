@@ -306,15 +306,17 @@ ESP32-S3FN8, 8 MB flash, 512 KB SRAM. Front button GPIO41, active low. RGB LED G
 **Done when** the baseline builds reproducibly on a pinned ESPHome release.
 
 ```
-components/nest_link/     ESPHome component
-firmware/                 Atom YAML, secrets.example.yaml
-theme/minisplit/          included in this bundle
-tools/fake_nest.py        simulated Nest client
-docs/protocol.md          section 5, kept current
+esphome/components/nest_link/   ESPHome component (from M1)
+esphome/firmware/               Atom YAML, secrets.example.yaml
+unfr0zen/UPSTREAM               pinned upstream commit
+unfr0zen/patches/               the fork, as a patch series on that commit
+unfr0zen/theme/minisplit/       included in the seed bundle
+tools/fake_nest.py              simulated Nest client (from M1)
+docs/protocol.md                section 5, kept current (from M1)
 PLAN.md
 ```
 
-Keep the unfr0zen fork in its own repository.
+The unfr0zen fork lives in this repository [OWNER], as patches on a pinned commit. See `unfr0zen/README.md`.
 
 ### M1: endpoint spike (settles D4)
 
@@ -370,8 +372,8 @@ Two weeks in one room, including HA outages, Wi-Fi outages and power cuts. Then 
 |---|---|---|
 | [unfr0zen](https://github.com/unfr0zen/unfr0zen) | `2b62d5e` | GPLv3, changes daily |
 | [homeassistant-unfr0zen](https://github.com/unfr0zen/homeassistant-unfr0zen) | `811469d` | GPL-3.0-or-later; `follow.py` is the sync reference |
-| [muart esphome-components](https://github.com/muart-group/esphome-components) | `5a1c7a2` | No license file found |
-| [itp-packet](https://github.com/muart-group/itp-packet) | branch `v2`, at `064cb68` on 2026-12-31 | muart follows this **branch**, so pinning muart alone doesn't make builds repeatable |
+| [muart esphome-components](https://github.com/muart-group/esphome-components) | `33d492e` | No license file found. Moved from `5a1c7a2` on 2026-12-31 to get the itp-packet pin below, plus one MHK2 fix |
+| [itp-packet](https://github.com/muart-group/itp-packet) | tag `v2.1.1`, `622d496` | MIT. muart pins this tag from `33eab3f` on; before that it followed the `v2` **branch**. Same code as `064cb68`, the branch head this plan was checked against |
 | [ESPHome](https://github.com/esphome/esphome) | `6b24b5f` (2027.1.0-dev) | Read for reference. Build on a release; 2026.12.3 was the newest tag seen |
 | [esp-protocols](https://github.com/espressif/esp-protocols) | `f180689` | Mosquitto port |
 | [Nest-Home-Assistant](https://github.com/Moinster/Nest-Home-Assistant) | `e84f4f2` | USB and base bench test |
@@ -379,6 +381,8 @@ Two weeks in one room, including HA outages, Wi-Fi outages and power cuts. Then 
 **Licensing:** code ported from `follow.py` carries the GPL. With no license file in muart, ask its maintainers before distributing binaries that include it.
 
 ## 12. What's in the bundle
+
+Paths are as shipped in the bundle. Here, the theme, preview, render script and patches sit under `unfr0zen/` (patches in `test-patches/`), and `theme/common/` is taken from the unfr0zen checkout instead of being copied.
 
 | Path | Contents | Status |
 |---|---|---|
