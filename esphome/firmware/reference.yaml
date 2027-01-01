@@ -1,0 +1,101 @@
+# Stand-in baseline: stock muart on an AtomS3 Lite, no nest_link.
+#
+# This is NOT the production configuration. It exists so the pinned toolchain can be
+# proven and measured until that one is imported. DO NOT FLASH IT: the CN105 pins
+# below are placeholders.
+
+substitutions:
+  name: mitsunest-reference
+  friendly_name: Mitsunest reference
+  # Placeholders (the Grove port). Replace with the production pins.
+  cn105_tx_pin: GPIO2
+  cn105_rx_pin: GPIO1
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  variant: esp32s3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/muart-group/esphome-components
+      # Keep this at or after 33eab3f, which pins itp-packet to the v2.1.1 tag. Before
+      # that muart follows itp-packet's v2 branch, so the same config can build differently.
+      ref: 33d492ec5d48a53cb311cf51951ca57f2ed305fe
+    components: [mitsubishi_itp]
+
+uart:
+  - id: uart_heatpump
+    tx_pin: ${cn105_tx_pin}
+    rx_pin: ${cn105_rx_pin}
+    baud_rate: 2400
+    data_bits: 8
+    parity: EVEN
+    stop_bits: 1
+
+climate:
+  - platform: mitsubishi_itp
+    id: mitp
+    name: None
+    uart_heatpump: uart_heatpump
+    # No HEAT_COOL: indoor units share an outdoor unit (PLAN.md, section 2).
+    supported_modes: ["OFF", HEAT, COOL, DRY, FAN_ONLY]
+
+select:
+  - platform: mitsubishi_itp
+    temperature_source:
+      name: Temperature source
+    vane_position:
+      name: Vane
+    horizontal_vane_position:
+      name: Wide vane
+
+binary_sensor:
+  - platform: mitsubishi_itp
+    heatpump_connected:
+      name: Heat pump connected
+    standby:
+      name: Standby
+    defrost:
+      name: Defrost
+
+text_sensor:
+  - platform: mitsubishi_itp
+    error_code:
+      name: Error code
+
+# Run-time memory, for the numbers milestone M1 has to record.
+debug:
+  update_interval: 30s
+
+sensor:
+  - platform: mitsubishi_itp
+    compressor_frequency:
+      name: Compressor frequency
+  - platform: debug
+    free:
+      name: Heap free
+    block:
+      name: Heap largest block
+    min_free:
+      name: Heap minimum free

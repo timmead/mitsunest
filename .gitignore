@@ -1,0 +1,7 @@
+# Real credentials. Only secrets.example.yaml is committed.
+secrets.yaml
+
+/upstream/
+.esphome/
+__pycache__/
+/unfr0zen/theme/preview/out/

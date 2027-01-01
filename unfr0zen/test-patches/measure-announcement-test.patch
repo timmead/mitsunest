@@ -1,0 +1,25 @@
+diff --git a/crates/nestlocal/src/mqtt/tests.rs b/crates/nestlocal/src/mqtt/tests.rs
+index deddd48..e306af5 100644
+--- a/crates/nestlocal/src/mqtt/tests.rs
++++ b/crates/nestlocal/src/mqtt/tests.rs
+@@ -1168,3 +1168,20 @@ fn the_calibration_is_offered_where_nlclient_takes_it_and_the_backplate_stays_it
+     b.store.merge("device.S", &own, 0, 0, true);
+     assert_eq!(state(&b)["backplate_temperature"], b.shown(&own, &sh)["backplate_temperature"]);
+ }
++
++#[test]
++#[ignore]
++fn measure_announcement() {
++    let b = test_bridge();
++    let dev = obj(json!({"has_fan": true, "temperature_scale": "F", "model_version": "Display-3.4",
++        "backplate_mono_version": "2.3.52", "current_humidity": 40, "battery_level": 3.9,
++        "backplate_temperature": 21.0}));
++    let sh = obj(json!({"can_heat": true, "can_cool": true, "target_temperature": 21.0,
++        "target_temperature_type": "heat"}));
++    b.announce(&dev, &sh);
++    let c = b.mqtt.announced.lock().unwrap().clone().unwrap();
++    let bytes: usize = c.iter().map(|(k, v)| k.len() + v.len()).sum();
++    let largest = c.values().map(|v| v.len()).max().unwrap();
++    let state = serde_json::to_string(&b.shown(&dev, &sh)).unwrap().len();
++    println!("configs={} bytes={bytes} largest={largest} state={state}", c.len());
++}

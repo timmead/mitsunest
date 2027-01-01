@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  esphome:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r esphome/requirements.txt
+      - run: cp esphome/firmware/secrets.example.yaml esphome/firmware/secrets.yaml
+      # The firmware isn't uploaded: muart has no license that allows redistributing it.
+      - name: Compile
+        shell: bash
+        run: |
+          esphome compile esphome/firmware/reference.yaml 2>&1 | tee build.log
+          { echo '```'; grep -E '^(RAM|Flash):' build.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  unfr0zen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GIT_COMMITTER_NAME: ci
+      GIT_COMMITTER_EMAIL: ci@example.invalid
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Apply the patch series
+        run: unfr0zen/fork.sh checkout upstream/unfr0zen-fork
+      - name: Render the theme
+        run: unfr0zen/render-theme.sh upstream/unfr0zen-fork
